@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="th" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B2B Quotation Agent - MCP Architecture Simulator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts (Kanit & Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Kanit', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Kanit', 'Inter', sans-serif; }
+        .step-active { border-color: #2563eb; background-color: #eff6ff; }
+        .step-completed { border-color: #10b981; background-color: #ecfdf5; }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+        }
+    </style>
+</head>
+<body class="h-full text-slate-800 antialiased flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-50 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-blue-600 p-2 rounded-lg text-white">
+                        <i data-lucide="cpu" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-wide flex items-center gap-2">
+                            B2B Quotation Agent 
+                            <span class="text-xs bg-blue-500/30 text-blue-300 border border-blue-400/30 px-2 py-0.5 rounded-full font-normal">MCP Enabled</span>
+                        </h1>
+                        <p class="text-xs text-slate-400">Model Context Protocol Architecture & Enterprise Integration</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-xs px-3 py-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-full flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        ERP & CRM Connected
+                    </span>
+                    <button onclick="resetAllData()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-md border border-slate-700 transition flex items-center gap-1">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> รีเซ็ตข้อมูล
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Top KPI Cards Section -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print">
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">วงเงินเครดิตรวมทั้งหมด</p>
+                    <h3 class="text-2xl font-bold text-slate-900 mt-1" id="kpi-total-credit">฿10,350,000</h3>
+                    <p class="text-xs text-slate-500 mt-1">จากลูกค้าทั้งหมด 6 ราย</p>
+                </div>
+                <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
+                    <i data-lucide="credit-card" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">ยอดหนี้คงค้างรวม (Used)</p>
+                    <h3 class="text-2xl font-bold text-amber-600 mt-1" id="kpi-total-outstanding">฿2,830,000</h3>
+                    <p class="text-xs text-slate-500 mt-1">อัตราการใช้วงเงิน 27.34%</p>
+                </div>
+                <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center">
+                    <i data-lucide="pie-chart" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">มูลค่าสินค้าในคลัง (ERP)</p>
+                    <h3 class="text-2xl font-bold text-emerald-600 mt-1" id="kpi-inventory-value">฿89,615,500</h3>
+                    <p class="text-xs text-slate-500 mt-1">5 รายการ SKU ในระบบ</p>
+                </div>
+                <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center">
+                    <i data-lucide="package" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">สินค้าต้องเฝ้าระวัง/เติม</p>
+                    <h3 class="text-2xl font-bold text-rose-600 mt-1" id="kpi-stock-alerts">2 รายการ</h3>
+                    <p class="text-xs text-rose-500 mt-1">1 Out of Stock | 1 Low Stock</p>
+                </div>
+                <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="border-b border-slate-200 no-print">
+            <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                <button onclick="switchTab('simulator')" id="tab-btn-simulator" class="tab-btn border-blue-600 text-blue-600 flex items-center gap-2 py-3 px-1 border-b-2 font-medium text-sm">
+                    <i data-lucide="play-circle" class="w-4 h-4"></i>
+                    Interactive Agent Simulator (MCP Workflow)
+                </button>
+                <button onclick="switchTab('crm')" id="tab-btn-crm" class="tab-btn border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 flex items-center gap-2 py-3 px-1 border-b-2 font-medium text-sm">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    CRM Customer Database (Resource)
+                </button>
+                <button onclick="switchTab('erp')" id="tab-btn-erp" class="tab-btn border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 flex items-center gap-2 py-3 px-1 border-b-2 font-medium text-sm">
+                    <i data-lucide="boxes" class="w-4 h-4"></i>
+                    ERP Inventory Database (Tool)
+                </button>
+                <button onclick="switchTab('policy')" id="tab-btn-policy" class="tab-btn border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 flex items-center gap-2 py-3 px-1 border-b-2 font-medium text-sm">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    Credit Policy & Skill Rules
+                </button>
+            </nav>
+        </div>
+
+        <!-- TAB CONTENT 1: SIMULATOR (MCP WORKFLOW) -->
+        <div id="tab-simulator" class="tab-content space-y-6">
+            
+            <!-- Workflow Steps Visual Banner -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm no-print">
+                <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">ขั้นตอนการทำงานร่วมกันของ MCP Ecosystem</div>
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+                    
+                    <div id="step-card-1" class="p-3 rounded-lg border border-slate-200 transition-all step-active">
+                        <div class="flex items-center justify-between text-xs font-bold text-blue-600 mb-1">
+                            <span>STEP 01</span>
+                            <i data-lucide="user-check" class="w-4 h-4"></i>
+                        </div>
+                        <h4 class="text-sm font-semibold text-slate-800">1. Start</h4>
+                        <p class="text-xs text-slate-500 mt-1">เซลล์สั่งการ Agent เพื่อขอใบเสนอราคา</p>
+                    </div>
+
+                    <div id="step-card-2" class="p-3 rounded-lg border border-slate-200 transition-all">
+                        <div class="flex items-center justify-between text-xs font-bold text-slate-400 mb-1">
+                            <span>STEP 02</span>
+                            <i data-lucide="database" class="w-4 h-4"></i>
+                        </div>
+                        <h4 class="text-sm font-semibold text-slate-800">2. MCP Resource</h4>
+                        <p class="text-xs text-slate-500 mt-1">ดึงข้อมูล CRM & Credit Limit (Read-Only)</p>
+                    </div>
+
+                    <div id="step-card-3" class="p-3 rounded-lg border border-slate-200 transition-all">
+                        <div class="flex items-center justify-between text-xs font-bold text-slate-400 mb-1">
+                            <span>STEP 03</span>
+                            <i data-lucide="box" class="w-4 h-4"></i>
+                        </div>
+                        <h4 class="text-sm font-semibold text-slate-800">3. MCP Tool</h4>
+                        <p class="text-xs text-slate-500 mt-1">เรียก Tool เช็คสต็อก ERP แบบ Real-time</p>
+                    </div>
+
+                    <div id="step-card-4" class="p-3 rounded-lg border border-slate-200 transition-all">
+                        <div class="flex items-center justify-between text-xs font-bold text-slate-400 mb-1">
+                            <span>STEP 04</span>
+                            <i data-lucide="calculator" class="w-4 h-4"></i>
+                        </div>
+                        <h4 class="text-sm font-semibold text-slate-800">4. Skill Rule</h4>
+                        <p class="text-xs text-slate-500 mt-1">คำนวณส่วนลด & ตรวจสอบเงื่อนไขอนุมัติ</p>
+                    </div>
+
+                    <div id="step-card-5" class="p-3 rounded-lg border border-slate-200 transition-all">
+                        <div class="flex items-center justify-between text-xs font-bold text-slate-400 mb-1">
+                            <span>HUMAN GATE 05</span>
+                            <i data-lucide="user-check" class="w-4 h-4"></i>
+                        </div>
+                        <h4 class="text-sm font-semibold text-slate-800">5. Human Gate</h4>
+                        <p class="text-xs text-slate-500 mt-1">สร้าง Draft รอ Sales Manager กด Approve</p>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Main Interactive Form and Live Log -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Input Controls Section (5 Cols) -->
+                <div class="lg:col-span-5 bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-5 no-print">
+                    <h3 class="text-base font-bold text-slate-900 border-b pb-3 flex items-center justify-between">
+                        <span><i data-lucide="sliders" class="w-4 h-4 inline mr-1.5 text-blue-600"></i> ป้อนข้อมูลคำสั่งซื้อ</span>
+                        <span class="text-xs text-slate-400 font-normal">Interactive Input</span>
+                    </h3>
+
+                    <!-- Customer Selection -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">1. เลือกลูกค้า (Customer CRM)</label>
+                        <select id="sim-customer" onchange="runAgentPipeline()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <!-- SKU Selection -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">2. เลือกสินค้า (Product ERP SKU)</label>
+                        <select id="sim-sku" onchange="runAgentPipeline()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <!-- Quantity Input -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">3. จำนวนสั่งซื้อ (Quantity)</label>
+                            <span id="quantity-hint" class="text-xs text-slate-500"></span>
+                        </div>
+                        <input type="number" id="sim-qty" value="2" min="1" max="999" oninput="runAgentPipeline()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                    </div>
+
+                    <!-- Requested Discount Input -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">4. ขอส่วนลดพิเศษ (%)</label>
+                            <span id="discount-hint" class="text-xs text-blue-600 font-medium"></span>
+                        </div>
+                        <input type="number" id="sim-discount" value="5" min="0" max="30" step="0.5" oninput="runAgentPipeline()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                    </div>
+
+                    <!-- Realtime Execution Console / Log Box -->
+                    <div class="bg-slate-900 rounded-lg p-3 text-xs font-mono text-slate-300 space-y-1 overflow-hidden">
+                        <div class="text-slate-400 border-b border-slate-800 pb-1 flex justify-between">
+                            <span>MCP Execution Trace Log</span>
+                            <span class="text-emerald-400 font-semibold">Status: Ready</span>
+                        </div>
+                        <div id="mcp-log" class="space-y-1 pt-1 max-h-36 overflow-y-auto">
+                            <!-- Log messages appear here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generated Quotation Preview Section (7 Cols) -->
+                <div class="lg:col-span-7 bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <!-- Document Header -->
+                        <div class="flex justify-between items-start border-b pb-4 mb-4">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 font-bold rounded">DRAFT QUOTATION</span>
+                                    <span id="quotation-no" class="text-xs font-mono text-slate-500">QT-2026-0089</span>
+                                </div>
+                                <h2 class="text-xl font-bold text-slate-900 mt-1">ใบเสนอราคา (B2B Quotation)</h2>
+                                <p class="text-xs text-slate-500">สร้างโดย B2B Quotation Agent ผ่านระบบ MCP Ecosystem</p>
+                            </div>
+                            <div class="text-right">
+                                <span id="status-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+                                    <i data-lucide="clock" class="w-3.5 h-3.5 mr-1"></i> รอการอนุมัติ (Pending Approval)
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Customer & Issuer Info -->
+                        <div class="grid grid-cols-2 gap-4 text-xs mb-4 p-3 bg-slate-50 rounded-lg border border-slate-100">
+                            <div>
+                                <p class="text-slate-400 font-medium uppercase">ลูกค้า (CRM Target):</p>
+                                <p id="doc-cust-name" class="font-bold text-slate-800 mt-0.5">-</p>
+                                <p id="doc-cust-tier" class="text-slate-600 mt-0.5">-</p>
+                                <p id="doc-cust-credit" class="text-slate-500 mt-0.5">-</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-slate-400 font-medium uppercase">วันที่ทำรายการ:</p>
+                                <p class="font-semibold text-slate-800 mt-0.5" id="doc-date">29 พฤศจิกายน 2026</p>
+                                <p class="text-slate-500 mt-0.5">เงื่อนไขชำระ: <span id="doc-credit-term" class="font-semibold text-slate-700">30 วัน</span></p>
+                            </div>
+                        </div>
+
+                        <!-- Order Item Table -->
+                        <div class="overflow-x-auto mb-4">
+                            <table class="w-full text-xs text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-600 border-b">
+                                        <th class="py-2 px-3">รหัสสินค้า / รายการ</th>
+                                        <th class="py-2 px-3 text-right">จำนวน</th>
+                                        <th class="py-2 px-3 text-right">ราคาต่อหน่วย</th>
+                                        <th class="py-2 px-3 text-right">จำนวนเงิน</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b">
+                                        <td class="py-3 px-3">
+                                            <p id="doc-item-title" class="font-bold text-slate-800">-</p>
+                                            <p id="doc-item-sku" class="text-slate-400 font-mono text-[11px]">-</p>
+                                        </td>
+                                        <td id="doc-item-qty" class="py-3 px-3 text-right font-medium">0</td>
+                                        <td id="doc-item-price" class="py-3 px-3 text-right font-medium">฿0</td>
+                                        <td id="doc-item-total" class="py-3 px-3 text-right font-bold text-slate-800">฿0</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Calculation Summary -->
+                        <div class="w-full max-w-xs ml-auto space-y-1.5 text-xs border-t pt-3">
+                            <div class="flex justify-between text-slate-600">
+                                <span>ราคารวมสินค้า (Subtotal):</span>
+                                <span id="doc-subtotal" class="font-medium">฿0</span>
+                            </div>
+                            <div class="flex justify-between text-emerald-600">
+                                <span>ส่วนลด (Discount <span id="doc-discount-percent">0%</span>):</span>
+                                <span id="doc-discount-val" class="font-medium">-฿0</span>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span>ภาษีมูลค่าเพิ่ม VAT 7%:</span>
+                                <span id="doc-vat" class="font-medium">฿0</span>
+                            </div>
+                            <div class="flex justify-between text-sm font-bold text-slate-900 border-t pt-2">
+                                <span>ยอดสุทธิ (Net Amount):</span>
+                                <span id="doc-net-total" class="text-blue-600">฿0</span>
+                            </div>
+                        </div>
+
+                        <!-- Agent Check Notification Banner -->
+                        <div id="rule-alert-box" class="mt-4 p-3 rounded-lg border text-xs flex items-start gap-2 bg-blue-50 border-blue-200 text-blue-800">
+                            <i data-lucide="info" class="w-4 h-4 mt-0.5 flex-shrink-0"></i>
+                            <div id="rule-alert-text">
+                                ตรวจสอบระบบเรียบร้อย รายการนี้ผ่านเงื่อนไข Skill Rule พร้อมดำเนินการอนุมัติ
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Human Gate 05 Action Buttons -->
+                    <div class="mt-6 pt-4 border-t flex flex-wrap items-center justify-between gap-3 no-print">
+                        <div class="text-xs text-slate-500 font-medium">
+                            <i data-lucide="user-check" class="w-4 h-4 inline mr-1 text-amber-600"></i> Human Gate 05: รอผู้จัดการอนุมัติ
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="handleReject()" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-lg border border-rose-200 transition">
+                                <i data-lucide="x-circle" class="w-3.5 h-3.5 inline mr-1"></i> ไม่อนุมัติ (Reject)
+                            </button>
+                            <button id="btn-approve" onclick="handleApprove()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition">
+                                <i data-lucide="check-circle" class="w-3.5 h-3.5 inline mr-1"></i> อนุมัติ (Approve)
+                            </button>
+                            <button onclick="window.print()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition">
+                                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB CONTENT 2: CRM DATABASE -->
+        <div id="tab-crm" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">ฐานข้อมูลลูกค้า (Customers CRM Resource)</h3>
+                        <p class="text-xs text-slate-500">ข้อมูลสถานะ วงเงินเครดิต และประวัติการใช้วงเงิน (Read-only via MCP Resource)</p>
+                    </div>
+                    <div class="text-xs bg-slate-100 px-3 py-1.5 rounded-lg font-mono text-slate-600">
+                        URI: <span class="text-blue-600 font-bold">mcp://crm/customers</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 border-b uppercase font-semibold">
+                                <th class="py-3 px-4">Customer ID</th>
+                                <th class="py-3 px-4">ชื่อบริษัท / ลูกค้า</th>
+                                <th class="py-3 px-4">Tier ระดับ</th>
+                                <th class="py-3 px-4 text-right">วงเงินเครดิต (Credit Limit)</th>
+                                <th class="py-3 px-4 text-right">ยอดหนี้คงค้าง (Outstanding)</th>
+                                <th class="py-3 px-4 text-right">วงเงินคงเหลือ (Available)</th>
+                                <th class="py-3 px-4 text-center">สถานะ (Status)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="crm-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB CONTENT 3: ERP DATABASE -->
+        <div id="tab-erp" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">คลังสินค้า (Inventory ERP Tool)</h3>
+                        <p class="text-xs text-slate-500">ระบบตรวจสอบสต็อกสินค้าเรียลไทม์ (Connected via MCP Tool: check_stock)</p>
+                    </div>
+                    <div class="text-xs bg-slate-100 px-3 py-1.5 rounded-lg font-mono text-slate-600">
+                        Tool Name: <span class="text-emerald-600 font-bold">erp_check_inventory</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 border-b uppercase font-semibold">
+                                <th class="py-3 px-4">SKU Code</th>
+                                <th class="py-3 px-4">ชื่อสินค้า / รายการ</th>
+                                <th class="py-3 px-4 text-right">ราคาต่อหน่วย (THB)</th>
+                                <th class="py-3 px-4 text-right">จำนวนในสต็อก</th>
+                                <th class="py-3 px-4 text-right">จุดสั่งซื้อ (Reorder Point)</th>
+                                <th class="py-3 px-4 text-right">มูลค่าคลังสินค้า</th>
+                                <th class="py-3 px-4 text-center">สถานะสินค้า</th>
+                            </tr>
+                        </thead>
+                        <tbody id="erp-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB CONTENT 4: CREDIT POLICY -->
+        <div id="tab-policy" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex justify-between items-center border-b pb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">นโยบายสินเชื่อ & กฎการคำนวณ (Credit Policy & Skill Rules)</h3>
+                        <p class="text-xs text-slate-500"> deterministic script สำหรับ AI Agent คำนวณส่วนลดและเงื่อนไขการอนุมัติ</p>
+                    </div>
+                    <span class="text-xs bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1 rounded-full font-medium">Deterministic Rule Set</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Platinum Tier -->
+                    <div class="border border-purple-200 bg-purple-50/50 rounded-xl p-4 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-purple-700 text-sm">Platinum Tier</span>
+                            <span class="text-xs px-2 py-0.5 bg-purple-200 text-purple-800 rounded">สูงสุด</span>
+                        </div>
+                        <ul class="text-xs text-slate-600 space-y-1.5 pt-2">
+                            <li>• <b>ส่วนลดสูงสุด:</b> 15%</li>
+                            <li>• <b>ระยะเวลาเครดิต:</b> 60 วัน</li>
+                            <li>• <b>เงื่อนไขการสั่งซื้อ:</b> สั่งซื้อได้ไม่จำกัด หากอยู่ในวงเงินเครดิต</li>
+                        </ul>
+                    </div>
+
+                    <!-- Gold Tier -->
+                    <div class="border border-amber-200 bg-amber-50/50 rounded-xl p-4 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-amber-700 text-sm">Gold Tier</span>
+                            <span class="text-xs px-2 py-0.5 bg-amber-200 text-amber-800 rounded">มาตรฐานสูง</span>
+                        </div>
+                        <ul class="text-xs text-slate-600 space-y-1.5 pt-2">
+                            <li>• <b>ส่วนลดสูงสุด:</b> 10%</li>
+                            <li>• <b>ระยะเวลาเครดิต:</b> 45 วัน</li>
+                            <li>• <b>เงื่อนไขพิเศษ:</b> ต้องให้ VP อนุมัติ หากให้ส่วนลดเกิน 10%</li>
+                        </ul>
+                    </div>
+
+                    <!-- Silver Tier -->
+                    <div class="border border-slate-200 bg-slate-50 rounded-xl p-4 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-slate-700 text-sm">Silver Tier</span>
+                            <span class="text-xs px-2 py-0.5 bg-slate-200 text-slate-800 rounded">ทั่วไป</span>
+                        </div>
+                        <ul class="text-xs text-slate-600 space-y-1.5 pt-2">
+                            <li>• <b>ส่วนลดสูงสุด:</b> 5%</li>
+                            <li>• <b>ระยะเวลาเครดิต:</b> 30 วัน</li>
+                            <li>• <b>เงื่อนไขพิเศษ:</b> ต้องให้ Sales Manager อนุมัติ หากยอดหนี้ > 80%</li>
+                        </ul>
+                    </div>
+
+                    <!-- Bronze Tier -->
+                    <div class="border border-amber-800/20 bg-orange-50/40 rounded-xl p-4 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-amber-900 text-sm">Bronze Tier</span>
+                            <span class="text-xs px-2 py-0.5 bg-orange-200 text-amber-900 rounded">แรกเริ่ม</span>
+                        </div>
+                        <ul class="text-xs text-slate-600 space-y-1.5 pt-2">
+                            <li>• <b>ส่วนลดสูงสุด:</b> 0% (ไม่มีส่วนลด)</li>
+                            <li>• <b>ระยะเวลาเครดิต:</b> 0 วัน (Cash On Delivery)</li>
+                            <li>• <b>เงื่อนไขพิเศษ:</b> ชำระเงินสดทันทีเท่านั้น</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Skill Rule Code Preview Section -->
+                <div class="bg-slate-900 rounded-xl p-4 text-xs font-mono text-slate-300 space-y-2 mt-4">
+                    <div class="text-slate-400 border-b border-slate-800 pb-2 flex justify-between items-center">
+                        <span>Agent Skill Rule Algorithm (Deterministic Python Logic)</span>
+                        <span class="text-xs text-blue-400">skill_rules.py</span>
+                    </div>
+                    <pre class="overflow-x-auto text-emerald-400">
+def evaluate_quotation(customer, product, qty, requested_discount):
+    # Step 1: Check Stock Availability
+    if product.stock < qty:
+        return {"status": "REJECTED", "reason": "Insufficient Stock"}
+        
+    # Step 2: Credit Limit Exceeded Check
+    subtotal = product.price * qty
+    net_total = subtotal * (1 - requested_discount / 100) * 1.07
+    if (customer.outstanding + net_total) > customer.credit_limit:
+        return {"status": "REQUIRE_VP_APPROVAL", "reason": "Credit Limit Exceeded"}
+        
+    # Step 3: Tier Discount Threshold Check
+    policy = GET_POLICY(customer.tier)
+    if requested_discount > policy.max_discount:
+        return {"status": "REQUIRE_MANAGER_APPROVAL", "reason": "Discount exceeds Tier Limit"}
+        
+    return {"status": "APPROVED", "reason": "Passed All Deterministic Rules"}</pre>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-auto no-print">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            B2B Quotation Agent Simulator • Model Context Protocol (MCP) Integration Demonstration • Built for Enterprise Automation
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Data Store (CRM & ERP Initial Data)
+        const initialCustomers = [
+            { id: 'CUST-101', name: 'บริษัท สยามโลจิสติกส์ โซลูชั่นส์ จำกัด', tier: 'Gold', creditLimit: 1500000, outstanding: 250000, status: 'Active' },
+            { id: 'CUST-102', name: 'ห้างหุ้นส่วนจำกัด บางกอกรีเทล มาร์ท', tier: 'Silver', creditLimit: 500000, outstanding: 480000, status: 'Warning' },
+            { id: 'CUST-103', name: 'บริษัท ไทยอินโนเวทีฟ เฮลท์แคร์ จำกัด', tier: 'Platinum', creditLimit: 5000000, outstanding: 1200000, status: 'Active' },
+            { id: 'CUST-104', name: 'โรงสีข้าวเพิ่มพูนพานิชย์', tier: 'Bronze', creditLimit: 200000, outstanding: 0, status: 'Active' },
+            { id: 'CUST-105', name: 'บริษัท ฟิวเจอร์เทค สตูดิโอ จำกัด', tier: 'Silver', creditLimit: 600000, outstanding: 650000, status: 'Suspended' },
+            { id: 'CUST-106', name: 'หจก. รวยรุ่งเรือง', tier: 'Gold', creditLimit: 2550000, outstanding: 250000, status: 'Active' }
+        ];
+
+        const initialProducts = [
+            { sku: 'SKU-SRV-01', name: 'Enterprise AI Server Rack X-200', price: 380000, stock: 8, reorderPoint: 3 },
+            { sku: 'SKU-IOT-05', name: 'Industrial IoT Sensor Gateway Pro', price: 12500, stock: 45, reorderPoint: 15 },
+            { sku: 'SKU-SFT-10', name: 'Warehouse Flow AI License (Annual)', price: 85000, stock: 999, reorderPoint: 0 },
+            { sku: 'SKU-RBT-02', name: 'Autonomous Mobile Robot AGV-500', price: 540000, stock: 2, reorderPoint: 2 },
+            { sku: 'SKU-SEC-08', name: 'Edge AI Security Camera 4K (Thermal)', price: 24900, stock: 0, reorderPoint: 10 }
+        ];
+
+        const creditPolicies = {
+            'Platinum': { maxDiscount: 15, creditTerm: '60 วัน', desc: 'ส่วนลดสูงสุด 15%, เครดิต 60 วัน' },
+            'Gold': { maxDiscount: 10, creditTerm: '45 วัน', desc: 'ส่วนลดสูงสุด 10%, เครดิต 45 วัน' },
+            'Silver': { maxDiscount: 5, creditTerm: '30 วัน', desc: 'ส่วนลดสูงสุด 5%, เครดิต 30 วัน' },
+            'Bronze': { maxDiscount: 0, creditTerm: 'COD (ชำระสด)', desc: 'ไม่มีส่วนลด, ชำระเงินสดทันที' }
+        };
+
+        let customers = JSON.parse(JSON.stringify(initialCustomers));
+        let products = JSON.parse(JSON.stringify(initialProducts));
+
+        // Format Currency Helper
+        function formatTHB(num) {
+            return '฿' + num.toLocaleString('th-TH');
+        }
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            populateSelectOptions();
+            renderTables();
+            updateKPIs();
+            runAgentPipeline();
+        });
+
+        // Tab Switcher
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-blue-600', 'text-blue-600');
+                btn.classList.add('border-transparent', 'text-slate-500');
+            });
+
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            activeBtn.classList.remove('border-transparent', 'text-slate-500');
+            activeBtn.classList.add('border-blue-600', 'text-blue-600');
+        }
+
+        // Populate Select Dropdowns
+        function populateSelectOptions() {
+            const custSelect = document.getElementById('sim-customer');
+            custSelect.innerHTML = customers.map(c => `
+                <option value="${c.id}">${c.id} - ${c.name} [Tier: ${c.tier}]</option>
+            `).join('');
+
+            const skuSelect = document.getElementById('sim-sku');
+            skuSelect.innerHTML = products.map(p => `
+                <option value="${p.sku}">${p.sku} - ${p.name} (${formatTHB(p.price)})</option>
+            `).join('');
+        }
+
+        // Main MCP Agent Pipeline Execution Logic
+        function runAgentPipeline() {
+            const custId = document.getElementById('sim-customer').value;
+            const skuId = document.getElementById('sim-sku').value;
+            const qty = parseInt(document.getElementById('sim-qty').value) || 1;
+            const requestedDiscount = parseFloat(document.getElementById('sim-discount').value) || 0;
+
+            const customer = customers.find(c => c.id === custId);
+            const product = products.find(p => p.sku === skuId);
+            const policy = creditPolicies[customer.tier];
+
+            const availableCredit = customer.creditLimit - customer.outstanding;
+            const creditUsagePercent = (customer.outstanding / customer.creditLimit) * 100;
+
+            // Logs array
+            const logs = [];
+            logs.push(`[Step 01] Received Order Request: ${customer.id} x ${product.sku} (Qty: ${qty})`);
+            logs.push(`[Step 02] MCP Resource CRM Read: ${customer.name} | Tier: ${customer.tier} | Avail Credit: ${formatTHB(availableCredit)}`);
+            logs.push(`[Step 03] MCP Tool ERP Check Stock: Available = ${product.stock} units`);
+
+            // Calculations
+            const unitPrice = product.price;
+            const subtotal = unitPrice * qty;
+            const discountAmount = subtotal * (requestedDiscount / 100);
+            const subtotalAfterDiscount = subtotal - discountAmount;
+            const vat = subtotalAfterDiscount * 0.07;
+            const netTotal = subtotalAfterDiscount + vat;
+
+            logs.push(`[Step 04] Skill Rule Calc: Subtotal ${formatTHB(subtotal)} | Net + VAT: ${formatTHB(netTotal)}`);
+
+            // Update UI Documents
+            document.getElementById('doc-cust-name').textContent = customer.name;
+            document.getElementById('doc-cust-tier').textContent = `ระดับ: Tier ${customer.tier} (วงเงิน ฿${customer.creditLimit.toLocaleString()})`;
+            document.getElementById('doc-cust-credit').textContent = `หนี้คงค้าง: ฿${customer.outstanding.toLocaleString()} (สัดส่วน ${creditUsagePercent.toFixed(1)}%)`;
+            document.getElementById('doc-credit-term').textContent = policy.creditTerm;
+
+            document.getElementById('doc-item-title').textContent = product.name;
+            document.getElementById('doc-item-sku').textContent = product.sku;
+            document.getElementById('doc-item-qty').textContent = qty;
+            document.getElementById('doc-item-price').textContent = formatTHB(unitPrice);
+            document.getElementById('doc-item-total').textContent = formatTHB(subtotal);
+
+            document.getElementById('doc-subtotal').textContent = formatTHB(subtotal);
+            document.getElementById('doc-discount-percent').textContent = `${requestedDiscount}%`;
+            document.getElementById('doc-discount-val').textContent = `-${formatTHB(discountAmount)}`;
+            document.getElementById('doc-vat').textContent = formatTHB(vat);
+            document.getElementById('doc-net-total').textContent = formatTHB(netTotal);
+
+            document.getElementById('quantity-hint').textContent = `คงเหลือใน ERP: ${product.stock} ชิ้น`;
+            document.getElementById('discount-hint').textContent = `เพดานส่วนลด ${customer.tier}: ${policy.maxDiscount}%`;
+
+            // Step Cards Highlights & Rules Check
+            let rulePassed = true;
+            let ruleMessage = "";
+            let alertBg = "bg-blue-50 border-blue-200 text-blue-800";
+            let statusBadgeHtml = `<i data-lucide="clock" class="w-3.5 h-3.5 mr-1"></i> รอการอนุมัติ (Pending Manager Gate)`;
+            let badgeClass = "bg-amber-100 text-amber-800";
+
+            // Check 1: Out of Stock
+            if (qty > product.stock) {
+                rulePassed = false;
+                ruleMessage = `⚠️ <b>MCP Tool Warning:</b> สินค้าในคลังมีไม่เพียงพอ (มี ${product.stock} ชิ้น ต้องการ ${qty} ชิ้น) ระบบปฏิเสธอัตโนมัติ`;
+                alertBg = "bg-rose-50 border-rose-200 text-rose-800";
+                statusBadgeHtml = `<i data-lucide="x-circle" class="w-3.5 h-3.5 mr-1"></i> สต็อกไม่พอ (Out of Stock)`;
+                badgeClass = "bg-rose-100 text-rose-800";
+                logs.push(`[Rule Failed] Insufficient stock in ERP`);
+            } 
+            // Check 2: Customer Suspended / Credit Exceeded
+            else if (customer.status === 'Suspended' || netTotal > availableCredit) {
+                rulePassed = false;
+                ruleMessage = `⚠️ <b>Skill Rule Alert:</b> ลูกค้าเกินวงเงินเครดิต หรือถูกระงับ (วงเงินคงเหลือ ฿${availableCredit.toLocaleString()}) ต้องเสนอ VP พิจารณาเป็นกรณีพิเศษ`;
+                alertBg = "bg-amber-50 border-amber-200 text-amber-800";
+                statusBadgeHtml = `<i data-lucide="alert-circle" class="w-3.5 h-3.5 mr-1"></i> ต้องให้ VP อนุมัติ (Credit Alert)`;
+                badgeClass = "bg-purple-100 text-purple-800";
+                logs.push(`[Rule Warning] Credit Limit Exceeded or Suspended Customer`);
+            }
+            // Check 3: Discount > Allowed Max Discount Tier
+            else if (requestedDiscount > policy.maxDiscount) {
+                rulePassed = false;
+                ruleMessage = `⚠️ <b>Skill Rule Alert:</b> ขอส่วนลด ${requestedDiscount}% สูงกว่าสิทธิ์ของ Tier ${customer.tier} (สูงสุด ${policy.maxDiscount}%) ต้องการการอนุมัติเพิ่มจาก Sales VP`;
+                alertBg = "bg-amber-50 border-amber-200 text-amber-800";
+                statusBadgeHtml = `<i data-lucide="shield-alert" class="w-3.5 h-3.5 mr-1"></i> ขอส่วนลดเกินเกณฑ์ (VP Required)`;
+                badgeClass = "bg-amber-100 text-amber-900";
+                logs.push(`[Rule Warning] Requested discount exceeds policy threshold`);
+            }
+            // Check 4: Normal Pass
+            else {
+                ruleMessage = `✅ <b>Agent Audit Passed:</b> การสั่งซื้อและส่วนลดถูกต้องตามนโยบาย Tier ${customer.tier} พร้อมส่งอนุมัติที่ Human Gate 05`;
+                logs.push(`[Step 05] Human Gate 05 Created Draft Quotation Successfully`);
+            }
+
+            // Update UI Alerts
+            const alertBox = document.getElementById('rule-alert-box');
+            alertBox.className = `mt-4 p-3 rounded-lg border text-xs flex items-start gap-2 ${alertBg}`;
+            document.getElementById('rule-alert-text').innerHTML = ruleMessage;
+
+            const badge = document.getElementById('status-badge');
+            badge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${badgeClass}`;
+            badge.innerHTML = statusBadgeHtml;
+
+            // Render Logs
+            const logContainer = document.getElementById('mcp-log');
+            logContainer.innerHTML = logs.map(l => `<p class="leading-relaxed text-[11px]">${l}</p>`).join('');
+            logContainer.scrollTop = logContainer.scrollHeight;
+
+            lucide.createIcons();
+        }
+
+        // Human Gate 05 Approve Action
+        function handleApprove() {
+            const statusBadge = document.getElementById('status-badge');
+            statusBadge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800";
+            statusBadge.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 mr-1"></i> อนุมัติเรียบร้อย (Approved by Manager)`;
+            
+            const alertBox = document.getElementById('rule-alert-box');
+            alertBox.className = "mt-4 p-3 rounded-lg border text-xs flex items-start gap-2 bg-emerald-50 border-emerald-200 text-emerald-800";
+            document.getElementById('rule-alert-text').innerHTML = "🎉 <b>อนุมัติสำเร็จ:</b> ใบเสนอราคานี้ได้รับการอนุมัติสมบูรณ์ และส่งยืนยันให้ลูกค้าเรียบร้อยแล้ว";
+
+            lucide.createIcons();
+        }
+
+        // Human Gate 05 Reject Action
+        function handleReject() {
+            const statusBadge = document.getElementById('status-badge');
+            statusBadge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800";
+            statusBadge.innerHTML = `<i data-lucide="x-circle" class="w-3.5 h-3.5 mr-1"></i> ปฏิเสธการสั่งซื้อ (Rejected)`;
+
+            const alertBox = document.getElementById('rule-alert-box');
+            alertBox.className = "mt-4 p-3 rounded-lg border text-xs flex items-start gap-2 bg-rose-50 border-rose-200 text-rose-800";
+            document.getElementById('rule-alert-text').innerHTML = "❌ <b>ปฏิเสธการเสนอราคา:</b> รายการนี้ถูกยกเลิกโดยผู้จัดการ";
+
+            lucide.createIcons();
+        }
+
+        // Render Tables (CRM & ERP)
+        function renderTables() {
+            // CRM Table
+            const crmTbody = document.getElementById('crm-table-body');
+            crmTbody.innerHTML = customers.map(c => {
+                const avail = c.creditLimit - c.outstanding;
+                let statusBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-700">Active</span>`;
+                if(c.status === 'Warning') statusBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-100 text-amber-700">Warning (96%)</span>`;
+                if(c.status === 'Suspended') statusBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-rose-100 text-rose-700">Suspended</span>`;
+
+                return `
+                    <tr class="border-b hover:bg-slate-50 transition">
+                        <td class="py-3 px-4 font-mono font-medium text-slate-600">${c.id}</td>
+                        <td class="py-3 px-4 font-bold text-slate-800">${c.name}</td>
+                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 border text-slate-700 font-semibold text-[11px]">${c.tier}</span></td>
+                        <td class="py-3 px-4 text-right font-medium">${formatTHB(c.creditLimit)}</td>
+                        <td class="py-3 px-4 text-right font-medium text-amber-600">${formatTHB(c.outstanding)}</td>
+                        <td class="py-3 px-4 text-right font-bold ${avail < 0 ? 'text-rose-600' : 'text-slate-800'}">${formatTHB(avail)}</td>
+                        <td class="py-3 px-4 text-center">${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // ERP Table
+            const erpTbody = document.getElementById('erp-table-body');
+            erpTbody.innerHTML = products.map(p => {
+                const totalVal = p.price * p.stock;
+                let stockStatus = `<span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-700">มีพร้อมส่ง</span>`;
+                if(p.stock === 0) stockStatus = `<span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-rose-100 text-rose-700">Out of Stock</span>`;
+                else if(p.stock <= p.reorderPoint) stockStatus = `<span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-100 text-amber-700">Reorder Point</span>`;
+
+                return `
+                    <tr class="border-b hover:bg-slate-50 transition">
+                        <td class="py-3 px-4 font-mono font-medium text-slate-600">${p.sku}</td>
+                        <td class="py-3 px-4 font-bold text-slate-800">${p.name}</td>
+                        <td class="py-3 px-4 text-right font-medium">${formatTHB(p.price)}</td>
+                        <td class="py-3 px-4 text-right font-bold text-slate-800">${p.stock}</td>
+                        <td class="py-3 px-4 text-right text-slate-500">${p.reorderPoint}</td>
+                        <td class="py-3 px-4 text-right font-medium text-emerald-600">${formatTHB(totalVal)}</td>
+                        <td class="py-3 px-4 text-center">${stockStatus}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Update Summary KPI Cards
+        function updateKPIs() {
+            const totalCredit = customers.reduce((acc, c) => acc + c.creditLimit, 0);
+            const totalOutstanding = customers.reduce((acc, c) => acc + c.outstanding, 0);
+            const totalInventoryVal = products.reduce((acc, p) => acc + (p.price * p.stock), 0);
+            const stockAlerts = products.filter(p => p.stock <= p.reorderPoint).length;
+
+            document.getElementById('kpi-total-credit').textContent = formatTHB(totalCredit);
+            document.getElementById('kpi-total-outstanding').textContent = formatTHB(totalOutstanding);
+            document.getElementById('kpi-inventory-value').textContent = formatTHB(totalInventoryVal);
+            document.getElementById('kpi-stock-alerts').textContent = `${stockAlerts} รายการ`;
+        }
+
+        // Reset Data Action
+        function resetAllData() {
+            customers = JSON.parse(JSON.stringify(initialCustomers));
+            products = JSON.parse(JSON.stringify(initialProducts));
+            renderTables();
+            updateKPIs();
+            runAgentPipeline();
+        }
+    </script>
+</body>
+</html>
